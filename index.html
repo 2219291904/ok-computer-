@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OK, COMPUTER · 计算机文化数字展馆</title>
+  <meta name="description" content="OK, COMPUTER 计算机文化数字展馆：以冷雾立交桥车流与波普丝网印刷美学，重温 1843–2026 计算机文明十六大里程碑。" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./src/css/style.css" />
+</head>
+<body>
+  <!-- 全屏底层 Canvas：立交桥隐约车流涌动 + 滚动 010101 代码流 + 指针信号微粒 -->
+  <canvas id="trafficCanvas" aria-hidden="true"></canvas>
+  <!-- 胶片颗粒与细微技术网格叠层 -->
+  <div class="film-overlay" aria-hidden="true"></div>
+  <!-- 滚动时侧边二进制流状态提示条 -->
+  <div id="scrollStreamBadge" class="scroll-stream-badge" aria-hidden="true">
+    <span class="badge-dot"></span>
+    <span id="scrollStreamCode">010101 // TRANSIT FLOW</span>
+  </div>
+
+  <!-- 开场引导页（航空安全卡 × 波普丝网通行证） -->
+  <div id="introOverlay" class="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-card">
+      <div class="intro-card__top">
+        <span class="mono-tag tag-red">TRANSIT PASS // 1843–2026</span>
+        <span class="mono-tag tag-outline">SAFETY CARD NO. 01</span>
+      </div>
+      <div class="intro-card__header">
+        <p class="intro-eyebrow">COMPUTER CULTURE DIGITAL PAVILION</p>
+        <h1 id="introTitle" class="intro-title">OK, COMPUTER</h1>
+        <p class="intro-subtitle">计算机文化数字展馆 · 信息高速公路十六件历史档案</p>
+      </div>
+      <div class="intro-route">
+        <p class="intro-route__label">参观动线 / EXHIBITION ROUTE</p>
+        <div class="route-grid">
+          <div class="route-step">
+            <span class="route-gate">GATE 01</span>
+            <strong>机械与逻辑奠基</strong>
+            <span>1843–1946 · 4 件</span>
+          </div>
+          <div class="route-step">
+            <span class="route-gate">GATE 02</span>
+            <strong>微缩与个人觉醒</strong>
+            <span>1947–1984 · 4 件</span>
+          </div>
+          <div class="route-step">
+            <span class="route-gate">GATE 03</span>
+            <strong>互联与开源生态</strong>
+            <span>1969–2007 · 4 件</span>
+          </div>
+          <div class="route-step">
+            <span class="route-gate">GATE 04</span>
+            <strong>智能与算力纪元</strong>
+            <span>2012–2026 · 4 件</span>
+          </div>
+        </div>
+      </div>
+      <div class="intro-tips">
+        <span><strong>交互提示：</strong>滑动页面触发 <code>010101</code> 数据流涌动 · 点击展品展开档案与「当年 vs 今天」对照 · 随时呼叫先驱传真终端 · 环境音效默认开启</span>
+      </div>
+      <div class="intro-actions">
+        <button id="enterMuseumBtn" class="btn-pop btn-pop--primary" type="button">
+          进入展馆 / ENTER TRANSIT →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 吸顶主导航与全局时间轴 -->
+  <header class="top-hud" id="topHud">
+    <div class="hud-bar">
+      <a href="#top" class="brand-lockup" aria-label="回到展馆顶部">
+        <span class="brand-badge">01</span>
+        <span class="brand-text">
+          <strong>OK, COMPUTER</strong>
+          <small>计算机文化数字展馆</small>
+        </span>
+      </a>
+
+      <div class="hud-controls">
+        <button id="openIntroBtn" class="hud-btn" type="button" title="重新查看开场导览">
+          导览
+        </button>
+        <button id="openTerminalNavBtn" class="hud-btn hud-btn--blue" type="button" title="打开跨时空历史对话终端">
+          先驱终端
+        </button>
+        <button id="toggleMotionBtn" class="hud-btn" type="button" aria-pressed="true" title="切换背景车流与0101动效">
+          01流: ON
+        </button>
+        <button id="toggleSoundBtn" class="hud-btn hud-btn--red" type="button" aria-pressed="true" title="开关高架环境音与按键音效">
+          SOUND: ON
+        </button>
+        <div class="progress-pill" title="已查阅展品进度">
+          <span class="progress-pill__label">已阅</span>
+          <strong id="viewedCount">00/16</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- 全局年代时间轴 -->
+    <nav class="timeline-bar" aria-label="计算机历史年代时间轴">
+      <div class="timeline-track" id="timelineTrack">
+        <!-- 由 app.js 动态渲染年代定位点与展厅锚点 -->
+      </div>
+      <div class="timeline-progress">
+        <div id="timelineProgressFill" class="timeline-progress__fill"></div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 主体内容区 -->
+  <main id="top" class="museum-main">
+    <!-- Hero 序厅 -->
+    <section class="hero-section">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-meta-row">
+            <span class="mono-tag tag-yellow">POP ARCHIVE EDITION</span>
+            <span class="mono-tag tag-outline">HIGHWAY OF BITS · 1843—2026</span>
+          </div>
+          <h2 class="hero-title" data-text="OK, COMPUTER">OK, COMPUTER</h2>
+          <p class="hero-lead">
+            从蒸汽黄铜齿轮到万亿参数神经网络，人类用近两个世纪修筑了一条永不停歇的信息高速公路。
+            在这里，每一件展品都是一张封存时代焦虑与理想的技术档案卡——向下滑动，随车流与 <code>010101</code> 代码穿越四个纪元。
+          </p>
+          <div class="hero-cta-row">
+            <a href="#gate-1" class="btn-pop btn-pop--primary">从第一展厅开始 ↓</a>
+            <button id="heroTerminalBtn" class="btn-pop btn-pop--secondary" type="button">呼叫历史现场终端</button>
+          </div>
+        </div>
+
+        <!-- 航空安全卡 × 波普数据铭牌 -->
+        <aside class="hero-placard" aria-label="展馆概览卡片">
+          <div class="placard-head">
+            <span>PAVILION MANIFEST</span>
+            <span>STATUS: ONLINE</span>
+          </div>
+          <div class="placard-stats">
+            <div class="stat-box">
+              <span class="stat-num">04</span>
+              <span class="stat-label">主题展厅</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">16</span>
+              <span class="stat-label">核心展品</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">183</span>
+              <span class="stat-label">跨越年份</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-num">05</span>
+              <span class="stat-label">先驱对话</span>
+            </div>
+          </div>
+          <div class="placard-note">
+            <span class="note-icon">!</span>
+            <p>提示：点击任意展品卡片即可盖下<strong>「已阅」</strong>印章，并切换<strong>当年 vs 今天</strong>的算力与体量对照。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 四大展厅动态挂载区 -->
+    <div id="galleriesRoot" class="galleries-root"></div>
+
+    <!-- 尾声与参观完成卡片 -->
+    <footer class="museum-footer">
+      <div class="footer-card">
+        <div class="footer-left">
+          <span class="mono-tag tag-red">END OF LINE // 2026</span>
+          <h3>FITTER, HAPPIER, MORE PRODUCTIVE?</h3>
+          <p>
+            计算机从来不只是硅片与电流的堆叠，它是人类把逻辑、想象力与协作精神刻进物质世界的镜子。
+            谢谢你走完这趟从 1843 到 2026 的信息高速之旅。
+          </p>
+        </div>
+        <div class="footer-right">
+          <div class="stamp-summary">
+            <span>你的馆藏印章进度</span>
+            <strong id="footerProgressText">0 / 16 件展品已查阅</strong>
+          </div>
+          <div class="footer-actions">
+            <button id="footerTerminalBtn" class="btn-pop btn-pop--secondary" type="button">与先驱再聊几句</button>
+            <a href="#top" class="btn-pop btn-pop--primary">返回序厅 ↑</a>
+          </div>
+        </div>
+      </div>
+      <p class="footer-credit">OK, COMPUTER · 计算机文化数字展馆 · 原生 HTML5 / CSS3 / Canvas 零依赖构建</p>
+    </footer>
+  </main>
+
+  <!-- 右下角悬浮：跨时空传真终端入口 -->
+  <button id="fabTerminalBtn" class="fab-terminal" type="button" aria-label="打开跨时空历史对话终端">
+    <span class="fab-dot"></span>
+    <span class="fab-text">FAX // 历史现场对话</span>
+  </button>
+
+  <!-- 展品技术档案详情弹窗 -->
+  <div id="exhibitModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet modal-sheet--archive">
+      <div class="modal-topbar">
+        <div class="modal-topbar__left">
+          <span id="modalCode" class="mono-tag tag-red">EX-01</span>
+          <span id="modalGate" class="mono-tag tag-outline">GATE 01</span>
+          <span id="modalYear" class="mono-tag tag-yellow">1843</span>
+        </div>
+        <button id="closeExhibitModal" class="modal-close" type="button" aria-label="关闭档案弹窗">✕ ESC</button>
+      </div>
+
+      <div class="modal-body-grid">
+        <div class="modal-visual-col">
+          <div id="modalArtwork" class="modal-artwork-frame"></div>
+          <div class="modal-facts">
+            <div class="fact-row">
+              <span class="fact-key">时间</span>
+              <span id="modalFactTime" class="fact-val"></span>
+            </div>
+            <div class="fact-row">
+              <span class="fact-key">人物</span>
+              <span id="modalFactFigure" class="fact-val"></span>
+            </div>
+            <div class="fact-row">
+              <span class="fact-key">事件</span>
+              <span id="modalFactEvent" class="fact-val"></span>
+            </div>
+            <div class="fact-row">
+              <span class="fact-key">意义</span>
+              <span id="modalFactSignificance" class="fact-val"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-content-col">
+          <h3 id="modalTitle" class="modal-title"></h3>
+          <p id="modalMilestone" class="modal-milestone"></p>
+          <p id="modalDescription" class="modal-description"></p>
+
+          <!-- 当年 vs 今天 时间对照互动区 -->
+          <div class="compare-box">
+            <div class="compare-box__head">
+              <span class="compare-label">TIME COMPARE // 时间对照</span>
+              <div class="compare-switch" role="tablist" aria-label="切换当年与今天对比">
+                <button id="compareThenBtn" class="compare-tab is-active" type="button" role="tab" aria-selected="true">当年现场</button>
+                <button id="compareNowBtn" class="compare-tab" type="button" role="tab" aria-selected="false">今天对比</button>
+              </div>
+            </div>
+            <div class="compare-panel">
+              <div class="compare-metric-head">
+                <strong id="compareMetricTitle"></strong>
+                <span id="compareMetricBadge" class="mono-tag tag-blue"></span>
+              </div>
+              <p id="compareMetricDesc"></p>
+              <div class="compare-bar-track">
+                <div id="compareBarFill" class="compare-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer-nav">
+            <button id="modalTalkPioneerBtn" class="btn-pop btn-pop--secondary btn-sm" type="button" hidden>
+              呼叫相关先驱对话 →
+            </button>
+            <div class="modal-prev-next">
+              <button id="prevExhibitBtn" class="hud-btn" type="button">← 上一件</button>
+              <button id="nextExhibitBtn" class="hud-btn" type="button">下一件 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 跨时空传真 / 电报对话终端弹窗 -->
+  <div id="terminalModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
+    <div class="modal-sheet modal-sheet--terminal">
+      <div class="modal-topbar">
+        <div class="modal-topbar__left">
+          <span class="mono-tag tag-blue">TRANSIT FAX // 跨时空终端</span>
+          <span class="mono-tag tag-outline">SIGNAL LOCKED</span>
+        </div>
+        <button id="closeTerminalModal" class="modal-close" type="button" aria-label="关闭对话终端">✕ ESC</button>
+      </div>
+
+      <div class="terminal-layout">
+        <aside class="terminal-pioneers">
+          <p class="terminal-section-label">选择历史连线对象</p>
+          <div id="pioneerList" class="pioneer-list"></div>
+        </aside>
+
+        <section class="terminal-screen-wrap">
+          <div class="terminal-header-strip">
+            <h3 id="terminalTitle">艾伦·图灵 · 1950 曼彻斯特</h3>
+            <span id="terminalStatus" class="mono-tag tag-yellow">READY</span>
+          </div>
+
+          <div id="terminalLog" class="terminal-log" aria-live="polite"></div>
+
+          <div class="terminal-prompts">
+            <p class="terminal-section-label">点击发送预设提问（打字机实时回传）</p>
+            <div id="terminalQuestions" class="question-chips"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/js/app.js"></script>
+</body>
+</html>
