@@ -1,21 +1,41 @@
-# OK, COMPUTER · 计算机文化数字展馆
+https://2219291904.github.io/ok-computer-/
 
-一座融合《OK Computer》冷雾工业胶片立交桥车流美学与波普艺术（Pop Art）丝网印刷质感的交互式计算机文化数字展馆。
+# OK, COMPUTER · Digital Museum of Computing Culture (English Edition)
 
-## 在线体验亮点
-- **4 大展厅 · 16 件里程碑展品**：从 1843 年分析机到 2026 年大语言模型，每件展品均含完整的时间、人物、事件、历史意义与「当年 vs 今天」时间对照。
-- **全套定制航空安全卡 × 波普线稿 SVG**：零外链图片，100% 避免图片 404。
-- **动态叙事氛围**：全屏隐约立交桥车流长曝光涌动、页面滑动触发 `010101` 二进制代码流动、默认开启的纯 Web Audio 高架环境白噪音与按键反馈音。
-- **跨时空传真终端**：与图灵、阿达、冯·诺依曼、蒂姆·伯纳斯-李、林纳斯进行历史现场对话。
+An interactive web museum exploring 16 milestones of computing history (1843–2026), blending an *OK Computer*-inspired overpass light-trail aesthetic with Pop Art halftone print design.
 
-## 本地运行
-纯原生静态网页，无需安装依赖或构建。你可以直接用 VS Code Live Server 打开 `index.html`，或在项目根目录运行：
-```bash
-python -m http.server 8080
-```
-然后浏览器访问 `http://localhost:8080`。
+## Online Access
+- **Live Public URL**: https://2219291904.github.io/ok-computer-/
+- **GitHub Repository**: https://github.com/2219291904/ok-computer-
+- Accessible on both desktop and mobile browsers without login.
 
-## 部署到 GitHub Pages
-1. 在 GitHub 新建一个公开仓库。
-2. 将本项目推送至 `main` 分支。
-3. 进入仓库 **Settings → Pages**，Source 选择 `Deploy from a branch`，Branch 选择 `main` / `/ (root)`，保存后等待约 1 分钟即可获得公开访问网址。
+## Runtime Environment
+- Any modern desktop or mobile browser (Chrome, Edge, Safari, Firefox) supporting HTML5, CSS3, ES Modules, Canvas 2D, and Web Audio API.
+- Zero backend required; zero external CDN dependencies.
+
+## Dependency Installation
+- **No dependencies required** (`npm install` is not needed; there is no `node_modules` folder or build step).
+
+## How to Run Locally
+Unzip the archive and start any static HTTP server in the project root directory (required because browsers enforce CORS for ES Modules over `file://`):
+
+- **Using Python 3**:
+  ```bash
+  python -m http.server 8080
+  ```
+  Then open `http://localhost:8080` in your browser.
+- **Using VS Code**: Open the folder in VS Code and click **Go Live** (Live Server extension) on `index.html`.
+- **Using Node.js**:
+  ```bash
+  npx serve .
+  ```
+
+## Project Structure
+- `index.html` — Main entry point (intro boarding pass, sticky era timeline, 4 galleries, dossier modal, pioneer fax terminal)
+- `src/css/style.css` — OK Computer × Pop Art styling & mobile responsive layout
+- `src/js/exhibits.js` — 4 themed gates × 16 English exhibits (Time, Figures, Event, Significance & Then-vs-Now comparison)
+- `src/js/artworks.js` — 16 custom local SVG illustrations (zero broken images)
+- `src/js/traffic.js` — Overpass highway traffic Canvas + scroll-triggered `010101` binary flow
+- `src/js/audio.js` — Built-in Web Audio ambient highway sound & tactile click synthesizer (ON by default)
+- `src/js/terminal.js` — Cross-era fax chat terminal with 5 computing pioneers
+- `docs/` — Process documentation (`agent.md`, `spec.md`, `ui-spec.md`, `state.md`)

@@ -6,7 +6,7 @@ import { createTerminalController } from './terminal.js';
 
 const STORAGE_KEY = 'ok_computer_viewed_exhibits_v1';
 
-// 初始化核心引擎
+// Core engines
 const audio = createAudioEngine();
 const traffic = createTrafficEngine(
   document.getElementById('trafficCanvas'),
@@ -15,10 +15,9 @@ const traffic = createTrafficEngine(
 );
 const terminal = createTerminalController(audio);
 
-// 已查阅展品状态
+// Viewed exhibit tracking
 const viewedSet = new Set(loadViewedIds());
 let activeExhibitIndex = 0;
-let activeCompareMode = 'then';
 
 function loadViewedIds() {
   try {
@@ -33,7 +32,7 @@ function saveViewedIds() {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...viewedSet]));
   } catch {
-    // 忽略隐私模式存储限制
+    // Ignore storage quota / private mode restrictions
   }
 }
 
@@ -42,14 +41,14 @@ function updateViewedUI() {
   const total = ALL_EXHIBITS.length;
   const formatted = `${String(count).padStart(2, '0')}/${total}`;
   document.getElementById('viewedCount').textContent = formatted;
-  document.getElementById('footerProgressText').textContent = `${count} / ${total} 件展品已查阅`;
+  document.getElementById('footerProgressText').textContent = `${count} / ${total} Exhibits Inspected`;
 
   document.querySelectorAll('.exhibit-card').forEach((card) => {
     card.classList.toggle('is-viewed', viewedSet.has(card.dataset.id));
   });
 }
 
-// 渲染顶部时间轴
+// Render sticky era timeline
 function renderTimeline() {
   const track = document.getElementById('timelineTrack');
   track.innerHTML = '';
@@ -70,7 +69,7 @@ function renderTimeline() {
   });
 }
 
-// 渲染 4 大展厅与 16 件展品
+// Render 4 themed galleries & 16 exhibits
 function renderGalleries() {
   const root = document.getElementById('galleriesRoot');
   root.innerHTML = '';
@@ -110,15 +109,15 @@ function renderGalleries() {
         <span class="viewed-stamp">VIEWED ✓</span>
         <div class="exhibit-card__art">
           ${getExhibitArtwork(item.id)}
-          <div class="exhibit-card__hover-tag">里程碑：${item.milestone}</div>
+          <div class="exhibit-card__hover-tag">MILESTONE: ${item.milestone}</div>
         </div>
         <div class="exhibit-card__body">
           <h3 class="exhibit-card__title">${item.title}</h3>
           <p class="exhibit-card__figure">${item.figure}</p>
           <p class="exhibit-card__desc">${item.description}</p>
           <div class="exhibit-card__cta">
-            <span>含「当年 vs 今天」对照</span>
-            <span>查阅技术档案 →</span>
+            <span>Includes Then vs. Now</span>
+            <span>INSPECT ARCHIVE →</span>
           </div>
         </div>
       `;
@@ -135,14 +134,13 @@ function renderGalleries() {
   });
 }
 
-// 展品档案弹窗逻辑
+// Exhibit dossier modal logic
 const exhibitModal = document.getElementById('exhibitModal');
 const compareThenBtn = document.getElementById('compareThenBtn');
 const compareNowBtn = document.getElementById('compareNowBtn');
 const talkPioneerBtn = document.getElementById('modalTalkPioneerBtn');
 
 function renderComparePanel(exhibit, mode) {
-  activeCompareMode = mode;
   const data = exhibit.compare[mode];
 
   compareThenBtn.classList.toggle('is-active', mode === 'then');
@@ -163,7 +161,6 @@ function openExhibitModal(exhibitId) {
   activeExhibitIndex = idx;
   const item = ALL_EXHIBITS[idx];
 
-  // 记录已阅打卡
   viewedSet.add(item.id);
   saveViewedIds();
   updateViewedUI();
@@ -200,7 +197,7 @@ function closeExhibitModal() {
   document.body.classList.remove('modal-open');
 }
 
-// 监听滚动更新顶部时间轴高亮与进度条
+// Scroll spy for sticky timeline
 function bindScrollSpy() {
   const fill = document.getElementById('timelineProgressFill');
   const nodes = Array.from(document.querySelectorAll('.timeline-node'));
@@ -227,7 +224,7 @@ function bindScrollSpy() {
   onScroll();
 }
 
-// 绑定所有全局按钮与快捷键
+// Bind all global controls & shortcuts
 function bindControls() {
   const introOverlay = document.getElementById('introOverlay');
   const enterBtn = document.getElementById('enterMuseumBtn');
@@ -235,7 +232,6 @@ function bindControls() {
   const toggleMotionBtn = document.getElementById('toggleMotionBtn');
   const toggleSoundBtn = document.getElementById('toggleSoundBtn');
 
-  // 任意首次交互无感唤醒默认开启的音效
   const firstGestureUnlock = () => {
     audio.unlockOnGesture();
     window.removeEventListener('pointerdown', firstGestureUnlock);
@@ -256,10 +252,9 @@ function bindControls() {
     introOverlay.classList.remove('is-hidden');
   });
 
-  // 动效开关
   const syncMotionBtn = () => {
     const on = traffic.isEnabled();
-    toggleMotionBtn.textContent = on ? '01流: ON' : '01流: OFF';
+    toggleMotionBtn.textContent = on ? '01 FLOW: ON' : '01 FLOW: OFF';
     toggleMotionBtn.setAttribute('aria-pressed', String(on));
     toggleMotionBtn.classList.toggle('is-muted', !on);
   };
@@ -271,7 +266,6 @@ function bindControls() {
     syncMotionBtn();
   });
 
-  // 声音开关（默认开启）
   const syncSoundBtn = () => {
     const on = audio.isEnabled();
     toggleSoundBtn.textContent = on ? 'SOUND: ON' : 'SOUND: OFF';
@@ -284,7 +278,6 @@ function bindControls() {
     syncSoundBtn();
   });
 
-  // 对话终端各入口
   ['openTerminalNavBtn', 'heroTerminalBtn', 'footerTerminalBtn', 'fabTerminalBtn'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) {
@@ -292,7 +285,6 @@ function bindControls() {
     }
   });
 
-  // 档案弹窗内交互
   document.getElementById('closeExhibitModal').addEventListener('click', () => {
     audio.playClick(500);
     closeExhibitModal();
@@ -330,7 +322,6 @@ function bindControls() {
     openExhibitModal(ALL_EXHIBITS[nextIdx].id);
   });
 
-  // ESC 快捷关闭任意弹窗
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (!exhibitModal.hidden) closeExhibitModal();
@@ -339,7 +330,7 @@ function bindControls() {
   });
 }
 
-// 启动展馆
+// Launch pavilion
 renderTimeline();
 renderGalleries();
 updateViewedUI();
