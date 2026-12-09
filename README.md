@@ -1,8 +1,8 @@
 https://2219291904.github.io/ok-computer-/
 
-# OK, COMPUTER · Digital Museum of Computing Culture (English Edition)
+# OK, COMPUTER · Digital Museum of Computing Culture (English / 中文 Bilingual Edition)
 
-An interactive web museum exploring 16 milestones of computing history (1843–2026), blending an *OK Computer*-inspired overpass light-trail aesthetic with Pop Art halftone print design.
+An interactive web museum exploring 16 milestones of computing history (1843–2026), blending an *OK Computer*-inspired overpass light-trail aesthetic with Pop Art halftone print design. Defaults to **English**, with a one-click **EN / 中文** switcher in the top navigation bar.
 
 ## Online Access
 - **Live Public URL**: https://2219291904.github.io/ok-computer-/

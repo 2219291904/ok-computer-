@@ -429,6 +429,16 @@ code {
   color: #fff;
 }
 
+.hud-btn--yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.hud-btn--yellow:hover {
+  background: var(--ink);
+  color: var(--yellow);
+}
+
 .hud-btn.is-muted {
   background: var(--bg-fog);
   color: var(--ink-muted);

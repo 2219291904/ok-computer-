@@ -6,7 +6,7 @@
   <title>OK, COMPUTER · Digital Museum of Computing Culture</title>
   <meta name="description" content="OK, COMPUTER Digital Museum of Computing Culture: an interactive exhibition exploring 16 milestones from 1843 to 2026 in an OK Computer overpass-traffic and Pop Art archive aesthetic." />
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="stylesheet" href="./src/css/style.css" />
+  <link rel="stylesheet" href="./src/css/style.css?v=2" />
 </head>
 <body>
   <!-- Fullscreen Canvas: subtle overpass traffic light trails + 010101 scroll stream + cursor signal sparks -->
@@ -79,6 +79,9 @@
       </a>
 
       <div class="hud-controls">
+        <button id="toggleLangBtn" class="hud-btn hud-btn--yellow" type="button" title="Switch English / Chinese">
+          中文 / EN
+        </button>
         <button id="openIntroBtn" class="hud-btn" type="button" title="Reopen exhibition guide">
           GUIDE
         </button>
@@ -304,6 +307,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/js/app.js"></script>
+  <script type="module" src="./src/js/app.js?v=2"></script>
 </body>
 </html>
